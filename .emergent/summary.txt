@@ -1,63 +1,208 @@
-<analysis>
-The AI engineer's work primarily focused on extending the Uniform Factory application by implementing several new features and addressing numerous deployment and data-related challenges. Key accomplishments include the integration of product import from , comprehensive SEO enhancements (meta-tags, sitemap, robots.txt, Schema.org), and fixing the Web Vitals monitoring. A significant portion of the effort was dedicated to debugging persistent frontend deployment issues, often stemming from browser caching or misconfigured development vs. production server setups. The AI demonstrated an iterative problem-solving approach, adapting to user feedback and external tool diagnostics (e.g., , ) to overcome these hurdles, especially concerning domain migration and frontend build inconsistencies across different deployments.
-</analysis>
+<analysis>**original_problem_statement:**
+The user initially reported that product article numbers were not displaying on product cards and that the smart search feature was not working. Throughout the session, the user added several new feature requests and bug reports:
+- Make the product article number more visible.
+- Add search by article and bulk publish/unpublish capabilities to the admin panel.
+- In the smart search dropdown, show a mini-preview of the product image.
+- When a user selects a product from the search dropdown, show other related search results at the bottom of the product page.
+- When a user presses Enter or a Find button in the search bar without selecting a dropdown item, they should be taken to a search results page showing all matching products.
+- Fix an error that occurs when trying to unpublish all products at once.
+- Add pagination to the product list in the admin panel.
+- Add a Pre-order () product status and allow bulk status changes (In Stock, Pre-order, Featured).
+- Fix an issue where product image previews were not loading in the search results dropdown.
+- Fix an issue where the unpublish function was not working correctly.
+- Add the ability to upload multiple photos directly in the product editing card in the admin panel.
+- Add image size and format recommendations wherever images are uploaded.
+- Fix a bug where editing a product and uploading new photos would not remove the old ones, and other changes would not save permanently (reverting after a hard refresh).
+- Fix a bug where uploaded photos in the product card were being replaced by default photos.
+- Fix a CORS error that was preventing images from loading.
+- Add an option to manually type in an image URL in the product editor, in addition to uploading.
+- Fix an issue where images disappeared from the main page.
 
-<product_requirements>
-The Uniform Factory needs a modern, responsive website with a product catalog and order calculator, extended with an admin panel for content management and analytics. Initial requirements included core pages, email notifications, and basic site analytics. Recent, explicit requests focused on: implementing a robust product search with article numbers and filters; integrating a Telegram notification bot; developing extended analytics for popular items, conversion, and traffic sources; comprehensive SEO optimization (meta-tags, sitemap, Open Graph for VK); the ability to copy products from  into specific categories; connecting the  domain; reorganizing the admin panel with a Content section to manage images, portfolio, legal documents, and page texts, alongside updating the company founding year to 1993 (30+ years of experience); replacing generic social media links with VK and Telegram; and ensuring product article numbers are displayed consistently on product cards and detail pages.
-</product_requirements>
+**User's preferred language**: Russian (The next agent MUST respond in Russian).
 
-<key_technical_concepts>
-- **Frontend:** React.js, React Router, Tailwind CSS, Axios, , , .
-- **Backend:** FastAPI, Pydantic, SQLAlchemy (SQLite), Python , .
+**what currently exists?**
+The application is a full-stack e-commerce site for a uniform factory, built with a React frontend and a FastAPI backend. It features a product catalog, an admin panel for managing products and content, and a smart search functionality.
+
+Recent work has significantly enhanced the admin panel by adding:
+- Search by name and article.
+- Pagination for the product list.
+- Bulk actions to change product statuses (publish, unpublish, featured, pre-order).
+- A new file-based image uploader within the product edit form, replacing the old URL input method.
+- Image size and format guidelines.
+
+The smart search on the main site has also been improved to:
+- Show image placeholders for products without photos.
+- Navigate to a full search results page when the user presses Enter.
+
+The backend was patched to fix case-insensitive search for Cyrillic text and to resolve CORS issues preventing images from loading.
+
+**Last working item**:
+- Last item agent was working: Diagnosing why product images disappeared from the main page and category pages. The agent analyzed the backend logs provided by the user.
+- The analysis revealed that the backend API endpoint responsible for fetching products for category pages ( in ) was not fetching associated images. The query was missing a join with the  table.
+- Status: **IN PROGRESS**
+- Agent Testing Done: N
+- Which testing method agent to use? The agent should first fix the backend code. Then, test by calling the API directly (e.g., via  or a Python script) to confirm images are now included in the response. Finally, use the  tool on the frontend category pages to visually verify that images have reappeared.
+- User Testing Done: N
+
+**All Pending/In progress Issue list**:
+- **Issue 1: (P0) Product images are missing on the main page and category pages.**
+  - **Attempted fixes:** The agent added extensive logging to the backend, had the user reproduce the issue, and analyzed the logs to pinpoint the faulty function.
+  - **Next debug checklist:**
+    1. Open .
+    2. Locate the  function.
+    3. Modify the SQLAlchemy query within this function to include a  with the  table to fetch the images along with the product data.
+    4. Ensure the returned data structure includes the image URLs.
+    5. Restart the backend server.
+  - **Why fix this issue and what will be achieved with the fix?** This is a critical bug. Fixing it will restore product images on the main storefront, which is essential for the site's usability and appearance.
+  - **Status:** IN PROGRESS
+  - **Is recurring issue?** N
+  - **Should Test frontend/backend/both after fix?** Both.
+  - **Blocked on other issue:** None.
+
+- **Issue 2: (P1) Uploaded photos fly off (are not saved) in the admin product editor.**
+  - **Attempted fixes:** The agent added logging to the  function in  and the corresponding backend endpoint. The agent analyzed logs from a previous attempt which showed a data mismatch.
+  - **Next debug checklist:**
+    1. The root cause was identified in the previous session's logs: The frontend sends  as an array of objects (), but the backend  model expects a simple array of strings ().
+    2. Open .
+    3. In the  function, right before the API call ( or ), transform the  array. Map the array to extract only the  string from each object.
+    4. Ensure the payload sent to the backend for the  field is an array of strings.
+  - **Why fix this issue and what will be achieved with the fix?** This prevents administrators from managing product imagery, which is a core function of the admin panel. The fix will make product management usable.
+  - **Status:** IN PROGRESS
+  - **Is recurring issue?** Y
+  - **Should Test frontend/backend/both after fix?** Both.
+  - **Blocked on other issue:** None.
+
+**In progress Task List**:
+- None.
+
+**Upcoming and Future Tasks**
+- None requested by the user. The current priority is to fix the outstanding bugs.
+
+**Completed work in this session**
+- **Search Functionality:**
+  - Fixed case-insensitive search for Cyrillic text in the backend ().
+  - Implemented a dedicated search results page () that activates on 'Enter' keypress.
+  - Fixed a bug where search parameters were passed incorrectly to the API from the new search results page.
+  - Added image placeholders (initials in a colored box) for products without photos in the search dropdown ().
+- **Admin Panel Enhancements ():**
+  - Added search by product article.
+  - Implemented bulk actions to publish, unpublish, and change product status (Featured, Pre-order).
+  - Added pagination to the main product list.
+  - Replaced manual URL input for images with a multi-file uploader.
+  - Added functionality to add images via URL as a secondary option.
+  - Added a Clear Images button to the product editor.
+  - Added a missing Article field to the product edit form.
+  - Added image size/format recommendations ().
+- **Product Status & Display:**
+  - Added a Pre-order () status to the product model (, ).
+  - Made product article numbers more prominent on product pages and category cards (, ).
+- **Bug Fixes:**
+  - Resolved CORS errors that prevented uploaded images from displaying by adding correct headers in the backend ().
+  - Created a PATCH endpoint for partial product updates to fix errors with bulk status changes ().
+  - Created a script to make all products visible after they were all accidentally hidden ().
+
+**Earlier issues found/mentioned but not fixed**
+- None. All known issues are captured in the Pending/In progress Issue list.
+
+**Known issue recurrence from previous fork**
+- **Issue:** Discrepancy between the preview domain and the production domain (). Changes are visible on preview but not on production.
+- **Recurrence count:** High. This has been a source of confusion throughout the project.
+- **Status:** RESOLVED (in understanding, not in practice). The agent confirmed via  that they are the same project and a **Deploy** action is required to sync changes to the production custom domain. The last set of frontend builds has **not** been deployed. The next agent must remember to instruct the user to Deploy after fixes are verified on the preview URL.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+- **Frontend:** React, React Router, Tailwind CSS, Axios.
+- **Backend:** FastAPI, SQLAlchemy (SQLite).
 - **Database:** SQLite.
-- **Integrations:** Yandex SMTP, Telegram Bot API, Yandex.Metrica, Google Search Console, Open Graph.
-- **SEO/Deployment:** , , Schema.org (ProductSchema, BreadcrumbList Schema).
-</key_technical_concepts>
+- **Key Patterns:**
+  - Case-insensitive Cyrillic search implemented using  in SQLAlchemy.
+  - Use of  endpoints for partial updates (like changing a single status field).
+  - Use of a separate search results page () for full search actions.
 
-<code_architecture>
-The application uses a React frontend, FastAPI backend, and SQLite database.
+**key DB schema**
+- : added 
 
+**changes in tech stack**
+- None.
 
-- ****: Updated with , .
-- ****: Added new endpoint  for fetching Web Vitals metrics.
-- ****: The  model was updated to include  and . The  class was defined for storing performance metrics.
-- ****: The  Pydantic model was extended to include  and  fields, crucial for correct metric submission.
-- ****: Integrates  and . New public endpoints for , ,  metric submission (), serving , , and . Modified  to increment . Telegram notifications integrated into contact forms. Fixes for  serving correct static content.
-- ****:  was extended with  and .  was updated.
-- ** (NEW)**: Python script for web scraping product data from , including iterative fixes for data mapping and description parsing.
-- ** (NEW)**: Script to clean up product descriptions in the database.
-- ** (NEW)**: Utility script to query product count from the database.
-- ** (NEW)**: Utility script to check Web Vitals entries in the database.
-- ****: Integrated  for SEO management and added new routes for legal documents.
-- ****: Expanded with functions for , , , file upload, , and .
-- ****: Updated to include a search icon and integrate the  component.
-- ****: Updated legal document links and replaced social media icons with VK and Telegram.
-- ****: Enhanced with swipe gestures, displays product , and integrated  and  for SEO.
-- ****: Displays product  in product cards and integrated  and .
-- ****: Reorganized to introduce a Content submenu, including , , , , and the new .
-- ****: Modified to include a quick category change dropdown in product cards and corrected API calls to .
-- ** (NEW)**: Component for editing various page texts.
-- ****: Enhanced for meta-tags, Open Graph, Schema.org, and Yandex verification meta-tags.
-- ** (NEW)**: Component for Schema.org product structured data.
-- ** (NEW)**: Component for Schema.org breadcrumb structured data.
-- ****: Updated with centralized SEO content and changed the company founding year to 1993.
-- ** (NEW)**: Created to control search engine crawling, disallowing admin and API paths.
-- ** (NEW)**: Generated XML sitemap to assist search engine indexing.
-- ** (NEW)**: Yandex site verification file.
-- ** / **: Updated with new Python (, ) and Node.js (, ) dependencies.
-</code_architecture>
+**All files of reference**
+- : Needs modification to fix missing images on category pages (Issue #1).
+- : Needs modification to fix image saving logic (Issue #2).
+- : Was modified to fix CORS issues.
+- : Was modified to add a PATCH endpoint and update the PUT endpoint.
+- : New file for displaying full search results.
+- : New component for showing related products.
+- : Heavily modified to support the new search page and improve UI.
+- , : Modified to display new statuses and larger article numbers.
 
-<pending_tasks>
-- Complete the integration of the  component into  if not fully completed.
-- Conduct full testing of the Telegram bot integration (deferred by user).
-- Ensure all latest frontend changes are visible on  by linking the domain to the correct, updated deployment and performing a full re-deploy.
-- Address the user's report of a missing article number on a specific product detail page.
-</pending_tasks>
+**Areas that need refactoring**:
+- The  component is now extremely large (over 850 lines) and complex. It handles state for listing, editing, creating, searching, pagination, bulk actions, and file uploads. It should be broken down into smaller, specialized components (e.g., , , ) to improve maintainability.
 
-<current_work>
-Immediately before this summary request, the AI engineer was addressing several issues related to deployment and feature visibility. After successfully updating social media links to VK and Telegram, and verifying that product article numbers were correctly displayed in category listings on the  domain, the user reported a new issue: the article number was still missing inside a specific product detail card on the *preview* domain: . This indicates the current focus is on debugging this specific UI rendering issue for individual product pages, potentially a frontend component issue or data fetching discrepancy for that particular product. This follows extensive work on SEO, Web Vitals monitoring, admin panel reorganization, and domain connection, all of which faced persistent caching and deployment synchronization challenges between development and production environments, and across different Emergent deployments.
-</current_work>
+**key api endpoints**
+- : Fetches products for category pages. Currently broken (doesn't return images).
+- : Full update of a product. The backend logic correctly replaces images.
+- : Partial update of a product.
+- : Product search endpoint.
+- : Uploads a single image and returns its URL.
+- : Serves static uploaded files.
 
-<optional_next_step>
-Investigate why the product article is not displayed on the specific product detail page: .
-</optional_next_step>
+**Critical Info for New Agent**
+- **Deployment:** Changes are not automatically pushed to the production domain (). After verifying a fix on the preview URL, you must instruct the user that a Deploy action is required for the changes to go live.
+- **Backend Search:** The backend search is case-insensitive for Cyrillic because it converts both the search query and the database column values to uppercase for comparison. All text in the  column is stored in uppercase.
+- **Data Mismatches:** Pay close attention to the data structures expected by the backend Pydantic models versus what the frontend is sending, especially for arrays like . This was the root cause of the image saving bug.
+
+**documents created in this job**
+- /app/backend/migrate_add_on_order.py
+- /app/backend/unhide_all_products.py
+- /app/frontend/src/components/admin/ImageUploadGuidelines.jsx
+- /app/frontend/src/components/RelatedProducts.jsx
+- /app/frontend/src/pages/SearchResultsPage.jsx
+
+**Last 10 User Messages and any pending user messages**
+1.  **User**: Photos in the product card are being replaced by default ones.
+2.  **Agent**: Diagnosed CORS error and incorrect image fallback logic. Pushed a fix for CORS.
+3.  **User**: Provided screenshot of console showing CORS and 422 errors.
+4.  **Agent**: Fixed CORS headers on the backend.
+5.  **User**: Requested 3 new features: manual URL input for images, show all results page for search, and instant search results while typing.
+6.  **Agent**: Implemented all three features.
+7.  **User**: Reported that uploaded photos in the product card are still flying off (not saving).
+8.  **Agent**: Added logging to diagnose the save function.
+9.  **User**: Reported that search results don't appear for a full word match (e.g., typing Блуза shows nothing).
+10. **Agent**: Fixed the search results page to pass API parameters correctly.
+11. **User**: Clarified the search issue: typing Блуза and hitting Enter yields 0 results.
+12. **Agent**: Corrected the API call on the  component.
+13. **User**: Again reported that uploaded photos are flying off in the product card.
+14. **Agent**: Added more logging to the backend save endpoint to trace the received data.
+15. **User**: Provided a screenshot of backend logs.
+16. **Agent**: **Analyzed the logs and found the root cause for both pending issues** (image saving data mismatch and missing images on main page).
+17. **User**: Complained that photos disappeared from the main page and asked the agent to analyze the site structure.
+18. **Agent**: Acknowledged the issue and was about to start fixing it based on the log analysis.
+
+**Project Health Check:**
+- **Broken:**
+  - Display of product images on the main page and category pages.
+  - Saving of images when editing a product in the admin panel.
+- **Mocked:**
+  - None.
+
+**3rd Party Integrations**
+- Yandex SMTP
+- Telegram Bot API
+- Yandex.Metrica
+- Google Search Console
+
+**Testing status**
+- **Testing agent used after significant changes:** YES (backend testing agent was used).
+- **Troubleshoot agent used after agent stuck in loop:** NO.
+- **Test files created:** None.
+- **Known regressions:** Product images disappeared from category/main pages after recent changes.
+
+**Credentials to test flow:**
+- Admin login is the default:  / .
+
+**What agent forgot to execute**
+- The agent successfully diagnosed the root causes for the two final, critical bugs but was interrupted before implementing the code fixes.
+  1.  **Fixing Missing Images on Main Page:** The agent needs to edit  to add the necessary  to the query in .
+  2.  **Fixing Image Saving:** The agent needs to edit  to map the  array to an array of strings before sending it to the backend during a save operation.</analysis>
